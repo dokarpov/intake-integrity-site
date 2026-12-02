@@ -150,13 +150,13 @@ h1,h2,h3,h4,p{margin-top:0}h1,h2,h3,h4{font-family:var(--display);font-weight:60
 .bridge-steps span::before{counter-increment:steps;content:counter(steps,decimal-leading-zero);font-size:10px;margin-right:12px;color:#777}
 @media(max-width:760px){.api-bridge{grid-template-columns:1fr;gap:16px;padding:21px 0}.bridge-steps{gap:6px}}
 </style>
-</head>
+<style>.early-actions{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:22px}.research-section{border-top:1px solid var(--line,#e4e4e4);padding:48px 0 64px;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:center}.research-section p{color:#555;max-width:620px}.research-actions{display:grid;gap:12px;justify-items:start}.research-actions span{font-size:13px;color:#666;line-height:1.5}@media(max-width:640px){.research-section{grid-template-columns:1fr;gap:16px;padding:35px 0}.research-actions .primary{width:100%}}</style></head>
 <body><div class="shell">
-<header class="topbar"><div class="logo" aria-label="Acorde">acorde</div><a class="site-nav-link" href="#workflows">Try the demo</a></header>
+<header class="topbar"><div class="logo" aria-label="Acorde">acorde</div><a class="site-nav-link" href="#research">Request a demo</a></header>
 <main>
 <section class="intro"><div class="eyebrow">Customer identity and revenue leakage</div>
 <h1>Keep the conversation.<br><span>Not another contact.</span></h1>
-<p>Acorde's proposed API workflow checks likely duplicates and routes uncertain customer matches for review around your existing CRM. Sales and account managers continue in their familiar tools. Explore the fictional decision flow below.</p></section>
+<p>Acorde checks uncertain customer identities before they become CRM decisions. Explore simulated workflows for identity conflicts, new contacts and delivery failures. No live CRM is connected.</p><div class="early-actions"><a class="primary" href="#workflows">Explore scenarios</a><a class="plain-link" href="#research">Request a private demo</a></div></section>
 <section class="loss-entrance" id="revenue-loss" aria-labelledby="loss-title">
   <div class="loss-copy">
     <div class="eyebrow">01 / Free diagnostic</div>
@@ -191,7 +191,7 @@ h1,h2,h3,h4,p{margin-top:0}h1,h2,h3,h4{font-family:var(--display);font-weight:60
    <p id="feedback" class="small-note" role="status"></p>
   </article>
   <section class="try-pane" id="try" hidden aria-labelledby="try-title">
-   <h3 id="try-title">Try a new enquiry</h3><p>Use fictional details to check how the workflow routes an uncertain customer.</p>
+   <h3 id="try-title">Try a new enquiry</h3><p>Use fictional details only. Example email addresses must end in @example.com, @example.org or @example.net. Do not enter real names, customer messages or confidential information. This simulation stays in memory and resets on reload.</p>
    <form id="form">
     <div class="form-field"><label for="new-name">Name</label><input id="new-name" required maxlength="120" value="Alex Morgan"></div>
     <div class="form-field"><label for="new-email">Email</label><input id="new-email" type="email" required maxlength="254" value="alex@example.com"></div>
@@ -216,11 +216,12 @@ h1,h2,h3,h4,p{margin-top:0}h1,h2,h3,h4{font-family:var(--display);font-weight:60
     <span>Existing enquiry source</span><span>Duplicate check and review</span><span>Your existing CRM</span>
   </div>
 </section>
+<section id="research" class="research-section" aria-labelledby="research-title"><div><h2 id="research-title">Help shape Acorde.</h2><p>We are looking for sales operations and CRM teams who have encountered identity conflicts or unreliable handoffs. Request a private walkthrough or share an anonymised example. No account or live CRM access is offered yet.</p><p class="bridge-note">Do not include customer records or sensitive information. See <a href="./privacy.html">privacy and data use</a>.</p></div><div class="research-actions"><a class="primary" href="https://contra.com/dokarpov" target="_blank" rel="noopener noreferrer">Contact the founder</a><span>Ask for an Acorde walkthrough or research interview. Opens the founder’s professional contact profile.</span></div></section>
 </main>
 
 </div><script>
 'use strict';
-const KEY='intake-exceptions-v1',$=id=>document.getElementById(id),el=(t,c,v)=>{const n=document.createElement(t);if(c)n.className=c;if(v!=null)n.textContent=v;return n},normalize=x=>String(x||'').trim().toLowerCase();
+const $=id=>document.getElementById(id),el=(t,c,v)=>{const n=document.createElement(t);if(c)n.className=c;if(v!=null)n.textContent=v;return n},normalize=x=>String(x||'').trim().toLowerCase();
 const seeded=()=>({version:1,seq:205,customers:[
 {id:'CRM-10042',name:'Alex Morgan',email:'alex@example.com',company:'Northstar Studio',owner:'Nina',last:'Proposal scope reviewed',promise:'Send revised quote',next:'Nina to send the quote'},
 {id:'CRM-10052',name:'Sam Lee',email:'sam@example.com',company:'Studio North',owner:'Mia',last:'Discovery call',promise:'Confirm API scope',next:'Follow up after verification'},
@@ -233,12 +234,12 @@ cases:[
 {id:'ENQ-200',name:'Alex Morgan',email:'alex@example.com',source:'Verified account reference',message:'Following up on the revised quote.',status:'linked',contactId:'CRM-10042',reason:'Verified account reference and matching email'}],
 ledger:{'delivery-203':{contactId:'CRM-10632',attempts:1,writes:1}},
 audit:[{event:'Verified account match',detail:'Alex Morgan linked to CRM-10042; earlier commitments preserved.'}]});
-let state;try{let s=JSON.parse(localStorage.getItem(KEY));state=s?.version===1&&Array.isArray(s.cases)&&Array.isArray(s.customers)&&s.ledger?s:seeded()}catch{state=seeded()}
+let state=seeded(); // Public review uses volatile fictional state; no persisted customer inputs.
 let selected='',editing=false,feedback='',activeTab='case';
 const candidates=email=>state.customers.filter(c=>normalize(c.email)===normalize(email));
 const waiting=()=>state.cases.filter(c=>['review','new','delivery_unknown','delivery_check'].includes(c.status));
 const log=(event,detail)=>state.audit.unshift({event,detail});
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}render()};
+const save=()=>{render()};
 function line(area,label,value){const r=el('dl','details-row');r.append(el('dt',null,label),el('dd',null,value));area.append(r)}
 function queue(){
  const defaults=['ENQ-201','ENQ-202','ENQ-203'];
@@ -320,7 +321,8 @@ else if(!editing){const b=el('button','primary-action',item.status==='review'?'R
 showProof(item);$('feedback').textContent=feedback;
 }
 function render(){queue();details();$('audit-items').replaceChildren(...state.audit.map(x=>el('div','audit-line',x.event+': '+x.detail)))}
-$('form').addEventListener('submit',event=>{event.preventDefault();const name=$('new-name').value.trim(),email=normalize($('new-email').value),message=$('new-message').value.trim();if(!name||!email||!message)return;
+$('new-email').addEventListener('input',()=> $('new-email').setCustomValidity(''));
+$('form').addEventListener('submit',event=>{event.preventDefault();const name=$('new-name').value.trim(),email=normalize($('new-email').value),message=$('new-message').value.trim();if(!name||!email||!message)return; if(!/^[^@\s]+@example\.(com|org|net)$/.test(email)){ $('new-email').setCustomValidity('Use a fictional example.com, example.org or example.net address.'); $('new-email').reportValidity(); return; }
 const matches=candidates(email),reason=matches.length>1?'Multiple customer records share this email':matches.length===1?'Email alone is not independent identity proof':'No existing customer matches',status=matches.length?'review':'new',id='ENQ-'+state.seq++;
 state.cases.unshift({id,name,email,message,status,source:'Example intake',reason});log('Enquiry checked',id+' · '+reason);selected=id;activeTab='custom';editing=false;feedback='';save();$('case-pane').scrollIntoView({block:'start',behavior:'smooth'})});
 $('recent-select').addEventListener('change',event=>{const id=event.target.value;if(!state.cases.some(item=>item.id===id))return;selected=id;activeTab='custom';editing=false;feedback='';render()});
