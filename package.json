@@ -1,0 +1,17 @@
+{
+  "name": "acorde-workspace-review",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node mvp/workspace/build.mjs",
+    "test:workspace": "playwright test --config=mvp/workspace/playwright.config.mjs"
+  },
+  "dependencies": {
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.9",
+    "@playwright/test": "1.55.0"
+  }
+}
