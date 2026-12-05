@@ -42,7 +42,7 @@ test("connected intake, review, audit and delivery boundary",async({page})=>{
 test("architecture reflows with connected nodes and no horizontal overflow",async({page})=>{
  await page.goto("/mvp/?view=architecture");
  await expect(page.locator('[data-node="decision"]')).toBeVisible();
- await expect(page.locator(".archWires path")).toHaveCount(9);
+ await expect(page.locator(".archWires > g")).toHaveCount(9);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  await page.locator('[data-node="safety"]').click();
  await expect(page.getByRole("button",{name:"Open Reviewer"})).toBeVisible();
@@ -55,4 +55,26 @@ test("role boundaries and integrity example",async({page})=>{
  await page.getByLabel("Example fixture").selectOption("tampered");
  await page.getByRole("button",{name:"Verify example"}).click();
  await expect(page.getByText("Hash mismatch detected")).toBeVisible();
+});
+
+test("resolver scenarios preserve explicit failure and manual review paths",async({page})=>{
+ await page.goto("/mvp/?view=architecture");
+ await page.getByLabel("Architecture layer").selectOption("routing");
+ await page.getByLabel("Reference example").selectOption("conflict");
+ await expect(page.locator('[data-layer="route"]')).toContainText("Review");
+ await page.getByLabel("Resolver",{exact:true}).selectOption("external");
+ await expect(page.locator('[data-layer="route"]')).toContainText("Error");
+ await expect(page.locator('[data-layer="next"]')).toContainText("Block delivery");
+});
+test("organization setup validates field mapping before export",async({page})=>{
+ await page.goto("/mvp/?demoRole=integration_admin&task=setup");
+ await page.getByLabel("Organization name").fill("Synthetic organization");
+ await page.getByRole("button",{name:"Continue",exact:true}).click();
+ await page.getByRole("button",{name:"Continue",exact:true}).click();
+ await page.getByLabel("Record ID").fill("phone");
+ await page.getByRole("button",{name:"Validate mapping"}).click();
+ await expect(page.getByRole("alert")).toContainText("Map four different fields");
+ await page.getByLabel("Record ID").fill("id");
+ await page.getByRole("button",{name:"Validate mapping"}).click();
+ await expect(page.getByText("2 synthetic records mapped.",{exact:false})).toBeVisible();
 });
