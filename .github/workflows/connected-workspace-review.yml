@@ -1,0 +1,29 @@
+name: Connected workspace review
+on:
+  push:
+    branches: [ux/connected-workspace]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: node --test mvp/engine.test.mjs mvp/scenarios-12.test.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:workspace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workspace-review-evidence
+          path: |
+            test-results/
+            mvp/workspace/workspace.js
+          retention-days: 7
