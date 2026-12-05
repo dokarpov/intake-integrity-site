@@ -151,7 +151,7 @@ test("DSR rejection is terminal",async({page})=>{
  await page.getByLabel("Next state").selectOption("rejected");
  await page.getByLabel("Reason",{exact:true}).fill("Synthetic identity verification failed");
  await page.getByRole("button",{name:"Record state"}).click();
- await expect(page.getByText("Rejected",{exact:true})).toBeVisible();
+ await expect(page.locator(".signalText").filter({hasText:/^Rejected$/})).toBeVisible();
  await expect(page.getByRole("button",{name:"Record next state"})).toHaveCount(0);
 });
 test("high risk policy requires two independent approvals",async({page})=>{
@@ -195,4 +195,45 @@ test("rollout refuses false match and never enables live writes",async({page})=>
  await page.getByLabel("Review note").fill("Synthetic release review");
  await page.getByRole("button",{name:"Record release review"}).click();
  await expect(page.getByText("Review recorded. Live writes remain disabled.")).toBeVisible();
+});
+
+test("role journeys expose task and stage detail without leaving the selected role",async({page})=>{
+ await page.goto("/mvp/?surface=journeys");
+ await expect(page.getByRole("heading",{name:"Work by role."})).toBeVisible();
+ const roles=[["sales","Sales","Submit an enquiry"],["reviewer","Reviewer","Resolve an identity conflict"],["review_manager","Review manager","Triage and assign"],["auditor","Auditor","Find decision evidence"],["dpo","Privacy / DPO","Register a subject request"],["policy_admin","Policy admin","Propose a policy change"],["security_admin","Security admin","Verify integrity"],["integration_admin","Integration admin","Configure and validate integration"]];
+ for(const [id,title,task] of roles){
+  const mobile=page.getByLabel("Journey role");
+  if(await mobile.isVisible())await mobile.selectOption(id);else await page.getByRole("button",{name:title,exact:true}).click();
+  await expect(page.getByRole("button",{name:task,exact:false}).first()).toHaveAttribute("aria-expanded","true");
+  const stage=page.getByLabel("Journey stage");
+  if(await stage.isVisible())await stage.selectOption("1");else await page.locator(".sequence .step").nth(1).click();
+  await expect(page.locator(".stageDetail")).toContainText("System response");
+  await expect(page.getByRole("link",{name:"Start scenario"})).toHaveAttribute("href",new RegExp("demoRole="+id));
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ }
+ await page.getByRole("link",{name:"Start scenario"}).click();
+ await expect(page.getByRole("heading",{name:"Organization setup"})).toBeVisible();
+});
+test("commercial assessment preserves inputs on return and exports only a local brief",async({page})=>{
+ await page.goto("/mvp/?surface=assessment");
+ await page.getByLabel("Monthly enquiries").fill("100.5");
+ await expect(page.getByRole("button",{name:"Continue to assessment"})).toBeDisabled();
+ await page.getByLabel("Monthly enquiries").fill("100");
+ await expect(page.locator(".result")).toContainText("€350");
+ await page.getByRole("button",{name:"Continue to assessment"}).click();
+ await page.getByRole("button",{name:"Review brief"}).click();
+ await expect(page.getByRole("alert")).toBeVisible();
+ await page.getByLabel("Organization",{exact:true}).fill("Synthetic company");
+ await page.getByLabel("Work email").fill("demo@example.com");
+ await page.getByLabel("Current CRM or source").fill("1C");
+ await page.getByLabel(/Include these details/).check();
+ await page.getByRole("button",{name:"Back",exact:true}).click();
+ await expect(page.getByLabel("Monthly enquiries")).toHaveValue("100");
+ await page.getByRole("button",{name:"Continue to assessment"}).click();
+ await expect(page.getByLabel("Organization",{exact:true})).toHaveValue("Synthetic company");
+ await page.getByRole("button",{name:"Review brief"}).click();
+ await expect(page.getByText("Not submitted · local brief")).toBeVisible();
+ const downloaded=page.waitForEvent("download");
+ await page.getByRole("button",{name:"Export brief"}).click();
+ expect((await downloaded).suggestedFilename()).toBe("acorde-assessment-brief.json");
 });
